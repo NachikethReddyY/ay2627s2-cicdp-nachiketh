@@ -148,10 +148,10 @@
 
   function toggleFullscreen() {
     const root = document.documentElement
-    const active = document.fullscreenElement || document.webkitFullscreenElement
-    if (active) (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+    else if (document.webkitFullscreenElement) document.webkitExitFullscreen?.()
     else if (root.requestFullscreen) root.requestFullscreen().catch(() => {})
-    else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen()
+    else root.webkitRequestFullscreen?.()
   }
 
   function connectPresenter(channelId) {
