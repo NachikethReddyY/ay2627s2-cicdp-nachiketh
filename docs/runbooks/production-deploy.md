@@ -53,6 +53,8 @@ Enable Studio authoring by setting `VITE_STUDIO=true` on the Vercel production b
 3. The production workflow derives `VITE_SHELL_WS_ORIGIN` from `API_ORIGIN` during the web build. The terminal connects directly to Render via `wss://` because Vercel rewrites do not forward WebSocket upgrades. For a manual build, set the same variable to the API's `wss://` origin.
 4. Copy the token, org ID and project ID into the GitHub secrets above.
 
+The web build publishes the final assessment deck at `/presentation`. Edit the source in [presentation/index.html](../../presentation/index.html). The build copies the deck script and the assets referenced by the deck. To verify a rollout, open `/presentation` and advance the title slide to its QR code.
+
 ## What a run does
 
 1. `build`: builds `ghcr.io/<owner>/learnquest-api:<sha>` and `…/learnquest-engine:<sha>`. An image that already exists for the SHA is reused, so a rerun does not rebuild.
