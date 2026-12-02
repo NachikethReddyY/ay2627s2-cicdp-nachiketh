@@ -12,6 +12,7 @@
   ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://learnquest-api.onrender.com/api/:path*" },
-    { "source": "/((?!assets/).*)", "destination": "/index.html" }
+    { "source": "/presentation", "destination": "/presentation/index.html" },
+    { "source": "/((?!assets/|presentation/).*)", "destination": "/index.html" }
   ]
 }
