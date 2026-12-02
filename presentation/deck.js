@@ -11,11 +11,12 @@
   const verifyCommand = document.getElementById('verify-command')
   const verifyCopy = document.getElementById('verify-copy')
   const verifyCopyStatus = document.getElementById('verify-copy-status')
-  const isPresenter = new URLSearchParams(location.search).has('presenter')
+  const presenterChannel = new URLSearchParams(location.search).get('presenter')
+  const isPresenter = presenterChannel !== null
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   let index = 0
   let step = 0
-  let peer = null
+  let channel = null
   let editing = false
   let slopTransition = null
   let timerStart = Date.now()
@@ -98,9 +99,7 @@
       document.getElementById('p-next').textContent = step < total ? 'Next: build ' + (step + 2) + ' of ' + (total + 1) + ' on this scene' : nextScene ? 'Next scene: ' + nextScene.id + ' (' + ACTS[actOf(nextScene) - 1] + ')' : 'End of deck'
     }
     try { history.replaceState(null, '', location.pathname + location.search + '#' + (index + 1) + '.' + step) } catch (e) { void e }
-    if (broadcast && peer && !peer.closed) {
-      try { peer.postMessage({ type: 'learnslop-deck', index, step }, '*') } catch (e) { void e }
-    }
+    if (broadcast) channel?.postMessage({ index, step })
   }
 
   function go(i, s, broadcast = true) {
@@ -129,7 +128,7 @@
       slopTransition = null
       root.classList.remove('slop-transition')
     }
-    transition.finished.then(finish, finish)
+    void transition.finished.then(finish, finish)
   }
 
   function next() {
@@ -155,10 +154,21 @@
     else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen()
   }
 
+  function connectPresenter(channelId) {
+    channel?.close()
+    channel = new BroadcastChannel(`learnslop-deck:${channelId}`)
+    channel.addEventListener('message', ({ data }) => {
+      if (!Number.isInteger(data?.index) || !Number.isInteger(data.step)) return
+      go(data.index, data.step, false)
+    })
+  }
+
   function openPresenter() {
     if (isPresenter) return
-    const url = location.pathname + '?presenter=1#' + (index + 1) + '.' + step
-    peer = window.open(url, 'learnslop-presenter', 'width=1400,height=820')
+    const channelId = crypto.randomUUID()
+    const url = new URL(location.href)
+    url.searchParams.set('presenter', channelId)
+    if (window.open(url, 'learnslop-presenter', 'width=1400,height=820')) connectPresenter(channelId)
   }
 
   function loadEdits() {
@@ -299,16 +309,9 @@
     touchX = null
   })
 
-  window.addEventListener('message', (event) => {
-    const data = event.data
-    if (!data || data.type !== 'learnslop-deck') return
-    if (isPresenter ? event.source !== window.opener : event.source !== peer) return
-    go(Number(data.index) || 0, Number(data.step) || 0, false)
-  })
-
   if (isPresenter) {
     document.body.classList.add('presenter')
-    peer = window.opener
+    if (presenterChannel) connectPresenter(presenterChannel)
     document.title = 'Presenter · LearnSlop Final Deck'
     document.getElementById('p-next-btn').addEventListener('click', next)
     document.getElementById('p-back').addEventListener('click', prev)
