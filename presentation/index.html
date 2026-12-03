@@ -368,19 +368,6 @@ a.pill:focus-visible{outline:3px solid var(--blue-2);outline-offset:4px}
 .gate-intro{position:absolute;top:50%;left:50%;width:max-content;margin:0;translate:-50% -50%;color:#f1f5fb;font-size:137px;font-weight:750;letter-spacing:-.055em;line-height:1;transition:top .72s var(--ease),font-size .72s var(--ease)}
 .gate-intro>span{display:inline-block}
 #review-gates[data-step]:not([data-step="0"]) .gate-intro{top:76px;font-size:86px}
-.slop-transition{view-transition-name:none}
-.slop-transition :is(#slop-inevitable,#review-gates){transition:none}
-.slop-transition #slop-inevitable.active .inevitable-slop,
-.slop-transition #review-gates.active .gate-slop{view-transition-name:slop-word}
-.slop-transition #slop-inevitable.active .inevitable-tail{view-transition-name:slop-tail}
-.slop-transition #review-gates.active .gate-lead{view-transition-name:slop-lead}
-::view-transition-group(slop-word){animation-duration:.65s;animation-delay:.32s;animation-timing-function:var(--ease);animation-fill-mode:both}
-::view-transition-old(slop-word){animation:slop-fade .26s ease-in-out .48s both}
-::view-transition-new(slop-word){animation:slop-fade .26s ease-in-out .48s reverse both}
-::view-transition-old(slop-tail){animation:slop-drop .32s ease-in both}
-::view-transition-new(slop-lead){animation:slop-fade .32s ease-out .61s reverse both}
-@keyframes slop-fade{from{opacity:1}to{opacity:0}}
-@keyframes slop-drop{to{opacity:0;translate:0 160px}}
 .gate-flow{position:absolute;top:264px;left:0;right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none;text-align:center}
 .gate-flow:not(.in),.gate-stop:not(.in){transform:none}
 .gate-flow::before,.gate-flow::after{content:"";position:absolute;top:54px;left:calc(100% / 6);width:calc(100% / 3);height:2px;background:var(--blue-light);transform:scaleX(0);transform-origin:left;transition:transform .58s var(--ease)}
@@ -596,6 +583,44 @@ body.presenter .p-panel{display:flex;position:fixed;top:0;right:0;bottom:0;width
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
+.dust-scene .dust-figure{position:absolute;left:50%;top:150px;translate:-50% 0;width:640px;aspect-ratio:16/9;margin:0}
+.dust-figure img{display:block;width:100%;height:100%;object-fit:cover}
+.dust-figure.gone img{visibility:hidden}
+.dust-figure canvas{position:absolute;left:-160px;top:-160px;width:calc(100% + 320px);height:calc(100% + 320px);pointer-events:none}
+.dust-figure.missing{display:grid;place-items:center;border:1px dashed #42628c;border-radius:14px}
+.dust-figure.missing img,.dust-figure.missing canvas{display:none}
+.dust-figure.drift img{animation:dust-drift 1.8s var(--ease) both}
+@keyframes dust-drift{to{opacity:0;visibility:hidden;transform:translate(180px,-120px) scale(1.08);filter:blur(14px)}}
+.dust-missing{display:none;color:var(--blue-light);font:500 22px/1.3 var(--mono);text-align:center}
+.dust-figure.missing .dust-missing{display:block}
+.dust-scene .inevitable-title{top:76%}
+.dev-title{gap:0}
+.dev-title .dev-role{margin-inline-start:.22em}
+.idea-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin:54px 0 0;padding:0;list-style:none}
+.idea-card{padding:34px 32px;border:1px solid #273345;border-radius:18px;background:var(--card)}
+.idea-card.is-open{border-color:#8a5a1f}
+.idea-icon{width:64px;height:64px;margin-bottom:22px;fill:none;stroke:var(--blue-light);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.idea-card h3{margin:0 0 14px;font-size:36px;letter-spacing:-.035em;line-height:1.1;color:var(--blue-light)}
+.idea-card p{margin:0;font-size:26px;line-height:1.35;color:#dce5f1}
+.idea-card code{font:500 22px var(--mono)}
+.idea-tag{display:block;margin-bottom:14px;font:550 20px/1.2 var(--mono);color:#e7b26b}
+.learn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin:50px 0 0;padding:0;list-style:none}
+.learn-grid li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:26px;align-items:start;padding:30px 32px;border:1px solid #273345;border-radius:18px;background:var(--card)}
+.learn-grid .idea-icon{width:72px;height:72px;margin:0}
+.learn-grid h3{margin:0 0 10px;font-size:36px;letter-spacing:-.035em;color:var(--blue-light)}
+.learn-grid p{margin:0;font-size:26px;line-height:1.35;color:#dce5f1}
+.ci-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:70px;margin-top:44px;align-items:start}
+.ci-steps{margin:0;padding:0;list-style:none}
+.ci-steps li{padding:15px 0;border-top:1px solid #273345;font-size:26px;line-height:1.3;color:#dce5f1}
+.ci-steps b{display:block;font-size:28px;color:var(--blue-light);letter-spacing:-.02em}
+.ci-steps small{color:#aebed1;font-size:22px}
+.ci-bars{display:flex;align-items:flex-end;gap:44px;height:430px;padding:10px 0 0;border-bottom:2px solid #273345}
+.ci-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.ci-bar i{display:block;width:100%;height:var(--h);background:linear-gradient(#75caff,#3262e6);border-radius:10px 10px 0 0;transform-origin:bottom;transition:transform .9s var(--ease)}
+.ci-bar:not(.in) i{transform:scaleY(0)}
+.ci-bar b{margin-top:14px;font:600 30px/1 var(--sans);color:#f1f5fb}
+.ci-bar span{margin-top:8px;font:500 20px/1.2 var(--mono);color:#aebed1}
+.ci-note{margin:26px 0 0;font-size:24px;color:#aebed1}
 </style>
 </head>
 <body>
@@ -883,6 +908,45 @@ html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!impo
 <aside class="notes"><p>A small settings screen can use ordinary React state. The player has rules that change what a learner is allowed to do, so I made those transitions explicit. I prototype editor and runtime choices before bringing them into the product.</p></aside>
 </section>
 
+<section class="scene dark" id="editor-monaco" data-act="3" data-label="Software Analysis" data-steps="0">
+<div class="canvas">
+<p class="kicker rise">Editor · 1 of 3</p>
+<h2 class="h-s rise">Monaco gave me an editor, not a machine</h2>
+<ul class="idea-cards rise" style="--d:.14s">
+<li class="idea-card"><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/></svg><h3>Read and write, nothing else</h3><p>Monaco gave me syntax and language services. It had no console, terminal or run button, so everything past the text was mine to build.</p></li>
+<li class="idea-card"><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m5 0h5"/></svg><h3>Building the missing parts</h3><p>I had to add a terminal, a debugger and file streaming, all on top of Daytona as the backend.</p></li>
+<li class="idea-card"><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15a9 9 0 0 1 18 0M12 15l4-4M5 19h14"/></svg><h3>The cost is the first load</h3><p>Monaco is a large download, and learners wait for it on the first visit.</p></li>
+</ul>
+</div>
+</section>
+
+
+<section class="scene dark" id="editor-webcontainer" data-act="3" data-label="Software Analysis" data-steps="0">
+<div class="canvas">
+<p class="kicker rise">Editor · 2 of 3</p>
+<h2 class="h-s rise">WebContainers showed me the output</h2>
+<ul class="idea-cards rise" style="--d:.14s">
+<li class="idea-card"><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><h3>I found it by looking for a preview</h3><p>I wanted to see the HTML and CSS I was writing in a browser. WebContainers streamed the final output while I typed.</p></li>
+<li class="idea-card"><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><h3>Seconds at first, milliseconds now</h3><p>The first start took several seconds. Once the runtime is warm, it starts in milliseconds.</p></li>
+<li class="idea-card"><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><h3>It needs an isolated page</h3><p>The browser runs it only when the page sends <code>Cross-Origin-Opener-Policy: same-origin</code> and <code>Cross-Origin-Embedder-Policy: require-corp</code>.</p></li>
+</ul>
+</div>
+</section>
+
+
+<section class="scene dark" id="editor-shipping" data-act="3" data-label="Software Analysis" data-steps="0">
+<div class="canvas">
+<p class="kicker rise">Editor · 3 of 3</p>
+<h2 class="h-s rise">The hard part was the file loop</h2>
+<ul class="idea-cards rise" style="--d:.14s">
+<li class="idea-card"><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6M4 6v12"/></svg><h3>Changes arrived late</h3><p>Editing a file took a long time to show up. Streaming files from Daytona had the most latency, and it was the most frustrating part.</p></li>
+<li class="idea-card"><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3"/></svg><h3>The terminal is still flaky</h3><p>It works, but not the way I want yet. It is not reliable enough to show as finished.</p></li>
+<li class="idea-card is-open"><span class="idea-tag">OPEN · CHECK BEFORE THE TALK</span><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><h3>The headers are not on the live site</h3><p>Production sends the CSP but not <code>Cross-Origin-Opener-Policy</code> or <code>Cross-Origin-Embedder-Policy</code>. Add them to Vercel before relying on the preview.</p></li>
+</ul>
+</div>
+</section>
+
+
 <section class="scene dark" id="learner-demo" data-act="4" data-label="Live learner demo" data-steps="0">
 <div class="canvas">
 <div class="deck-brief">
@@ -961,16 +1025,23 @@ html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!impo
 <aside class="notes" data-notes-at="5"><p>babysit-pr watches CI and the review threads. Advance to set up the section on slop.</p></aside>
 </section>
 
-<section class="scene dark" id="slop-inevitable" data-act="6" data-label="Quality assurance" data-steps="1">
+<section class="scene dark dust-scene" id="slop-inevitable" data-act="6" data-label="Quality assurance" data-steps="1">
 <div class="canvas">
+<figure class="dust-figure" data-dust="1"><img src="assets/thanos-snap.jpg" alt="Thanos snapping his fingers"><canvas aria-hidden="true"></canvas><span class="dust-missing">Add presentation/assets/thanos-snap.jpg</span></figure>
 <h2 class="inevitable-title rise">
 <span class="inevitable-prefix"><span data-out="1" data-edit-key="slop-inevitable:im">I’m</span><span class="inevitable-slop" data-at="1" data-edit-key="slop-inevitable:slop">SLOP</span></span>
 <span class="inevitable-tail"><span class="inevitable-is" data-at="1" data-edit-key="slop-inevitable:is">is</span> <span data-edit-key="slop-inevitable:word">Inevitable</span></span>
 </h2>
 </div>
-<aside class="notes"><p>Say “I’m inevitable.” Pause, then advance.</p></aside>
-<aside class="notes" data-notes-at="1"><p>Slop is inevitable. Here’s what I put in place to catch it.</p></aside>
 </section>
+
+<section class="scene dark dust-scene" id="developer-iam" data-act="6" data-label="Quality assurance" data-steps="1">
+<div class="canvas">
+<figure class="dust-figure" data-dust="1"><img src="assets/iron-man-snap.jpg" alt="Iron Man snapping his fingers"><canvas aria-hidden="true"></canvas><span class="dust-missing">Add presentation/assets/iron-man-snap.jpg</span></figure>
+<h2 class="inevitable-title dev-title rise"><span data-edit-key="developer-iam:0">I am</span> <span class="dev-role" data-at="1" data-edit-key="developer-iam:1">a developer</span></h2>
+</div>
+</section>
+
 
 <section class="scene dark" id="review-gates" data-act="6" data-label="Quality assurance" data-steps="3">
 <div class="canvas">
@@ -1067,13 +1138,34 @@ html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!impo
 <div class="axis"><i></i><div><span style="left:0%">0</span><span style="left:19.83%">2m</span><span style="left:39.67%">4m</span><span style="left:59.5%">6m</span><span style="left:79.34%">8m</span><span style="left:99.17%">10m</span></div><i></i></div>
 </div>
 <div class="ci-overview">
-<div class="deck-metric rise" style="--d:.12s"><b>334</b><span>Successful PR CI runs on record</span></div>
-<div class="deck-metric rise" style="--d:.2s"><b>4m 53s</b><span>Mean elapsed time · 30 successful PR runs, 23–26 Nov</span></div>
+<div class="deck-metric rise" style="--d:.12s"><b>226</b><span>Successful PR runs in the 400 most recent CI runs</span></div>
+<div class="deck-metric rise" style="--d:.2s"><b>4m 31s</b><span>Median · last 30 successful PR runs, 24 Nov to 2 Dec</span></div>
 <div class="deck-metric rise" style="--d:.28s"><b>10m 5s</b><span>Example production run · 25 Nov</span></div>
 </div>
 </div>
-<aside class="notes"><p>I sampled the latest 30 successful pull request runs of the CI workflow on 2 December. Timing is from GitHub’s run start to its final update. The median for that sample was 4m 31s. The Gantt is the separate production run from PR #182. The checks run together, and the deploy jobs start after they pass.</p></aside>
+<aside class="notes"><p>I sampled the latest 30 successful pull request runs of the CI workflow, from 24 November to 2 December. Timing is from GitHub’s run creation to its final update. The median for that sample was 4m 31s. The Gantt is the separate production run from PR #182. The checks run together, and the deploy jobs start after they pass.</p></aside>
 </section>
+
+<section class="scene dark" id="ci-optimised" data-act="6" data-label="Git, pull requests and CI/CD" data-steps="1">
+<div class="canvas">
+<h2 class="h-s rise">What I optimised, and what it did</h2>
+<div class="ci-split">
+<ul class="ci-steps rise" style="--d:.1s">
+<li><b>Fewer tests on every change</b><small>I reduced the tests that run on each pull request.</small></li>
+<li><b>Playwright browser cache</b><small>headless shell only, cached by version, install retried alone · 9a85055</small></li>
+<li><b>Jobs in parallel</b><small>unit, engine and e2e no longer wait for lint · 80bce4e</small></li>
+<li><b>Sandbox test timer</b><small>66 s to 1 s · 80bce4e</small></li>
+<li><b>Docker layers and databases</b><small>cached installs and separate API test databases · 80bce4e, 8cc5e3e</small></li>
+</ul>
+<div class="ci-tiles">
+<div class="deck-metric rise" style="--d:.15s"><b>~20 min</b><span>Before, end to end. Some runs took 18 to 35 minutes on 22 and 24 Nov.</span></div>
+<div class="deck-metric rise" style="--d:.25s"><b>~9 min</b><span>Now, end to end, for a good change.</span></div>
+<div class="deck-metric rise" style="--d:.35s"><b>0</b><span>PR runs over 15 minutes since 25 Nov, across 15 runs.</span></div>
+</div>
+</div>
+</div>
+</section>
+
 
 <section class="scene dark" id="live-deploy" data-act="6" data-label="Git, pull requests and CI/CD" data-steps="0">
 <div class="canvas">
@@ -1129,27 +1221,29 @@ html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!impo
 <div class="canvas">
 <p class="kicker rise">Independent research</p>
 <h2 class="h-s rise">Most of this stack was new to me.</h2>
-<ul class="deck-list rise" style="--d:.12s">
-<li><b>Read the docs</b><span>Compared the Fastify, Drizzle, Monaco, XState and LiteLLM APIs.</span></li>
-<li><b>Read a real example</b><span>Looked at how Scrimba uses WebContainers for learning in the browser.</span></li>
-<li><b>Build a small test</b><span>Prototyped model calls, background jobs and streaming through Vercel.</span></li>
+<ul class="idea-cards rise" style="--d:.14s">
+<li class="idea-card"><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><h3>Docs, read with AI</h3><p>AI read the official docs and explained them. It asked me questions back, and I had to answer before I moved on.</p></li>
+<li class="idea-card"><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/><path d="M4 4h16v16H4z" opacity=".35"/></svg><h3>Drizzle, learnt from scratch</h3><p>I had only used Prisma. Drizzle is a newer ORM, closer to SQL, which suits the spend ledger’s advisory locks.</p></li>
+<li class="idea-card"><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7.5 15h9"/></svg><h3>Spikes before a decision</h3><p>Three throwaway spikes in <code>spikes/</code>. The LiteLLM check pinned 1.106.2. The pg-boss test passed, but the shipped worker is a Postgres table. The SSE rewrite is untested on Vercel.</p></li>
 </ul>
 </div>
-<aside class="notes"><p>I asked AI models to explain libraries and checked those explanations against the documentation. The spikes I ran gave me something concrete to evaluate before changing the app.</p></aside>
 </section>
+
+
 
 <section class="scene dark" id="learnt" data-act="8" data-label="Learning and evaluation" data-steps="0">
 <div class="canvas">
 <h2 class="h-s rise">What I learnt</h2>
-<ul class="deck-list rise" style="--d:.14s">
-<li><b>Write the check first</b><span>Repeated comments and broken boundaries became lint or test failures. I would set those checks up in Sprint 1.</span></li>
-<li><b>Test the boundaries</b><span>Pin and check what touches model keys. Test isolation where learner code runs.</span></li>
-<li><b>Pivot while it is cheap</b><span>On 6 November I narrowed the project to programming. Short sprints made the scope easier to change.</span></li>
-<li><b>Test with learners</b><span>Passing checks tells me the app works as designed. My next step is to find out what it teaches.</span></li>
+<ul class="learn-grid rise" style="--d:.14s">
+<li><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/><path d="m9 12 2 2 4-4"/></svg><div><h3>Write the check first</h3><p>Repeated comments and broken boundaries became lint rules or test failures. I would set those up in Sprint 1.</p></div></li>
+<li><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><h3>Test the boundaries</h3><p>Keep model keys and answers on the server. Test isolation wherever learner code runs.</p></div></li>
+<li><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></svg><div><h3>Pivot while it is cheap</h3><p>On 6 November I narrowed the project to programming. Short sprints made that change affordable.</p></div></li>
+<li><svg class="idea-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><div><h3>Test with learners</h3><p>Passing checks show the app works as designed. The open question is whether it teaches.</p></div></li>
 </ul>
 </div>
 <aside class="notes"><p>The report’s biggest lesson is to turn repeat mistakes into checks. I would set up review gates earlier, verify sandbox controls in the deployed environment and run a study with learners.</p></aside>
 </section>
+
 
 <section class="scene dark" id="thanks" data-act="8" data-label="Learning and evaluation" data-steps="0">
 <div class="canvas">
