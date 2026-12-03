@@ -50,7 +50,9 @@
     if (frameId !== undefined) cancelAnimationFrame(frameId)
     dustRuns.delete(figure)
     const canvas = figure.querySelector('canvas')
-    canvas.width = canvas.width
+    const context = canvas.getContext('2d')
+    context.setTransform(1, 0, 0, 1, 0, 0)
+    context.clearRect(0, 0, canvas.width, canvas.height)
   }
 
   function driftAway(figure) {
