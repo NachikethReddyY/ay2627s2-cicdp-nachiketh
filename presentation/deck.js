@@ -18,7 +18,6 @@
   let step = 0
   let channel = null
   let editing = false
-  let slopTransition = null
   let timerStart = Date.now()
 
   const pad = (n) => String(n).padStart(2, '0')
@@ -30,12 +29,125 @@
     stage.style.setProperty('--scale', String(Math.min(box.w / 1920, box.h / 1080)))
   }
 
+  const DUST_PAD = 160
+  const PIXEL_STAGE_MS = 260
+  const PIXEL_STAGES = [240, 120, 60]
+  const DISSOLVE_MS = 1400
+  const dustRuns = new Map()
+
+  function sampleGrid(img, cols) {
+    const rows = Math.max(1, Math.round(cols * img.naturalHeight / img.naturalWidth))
+    const sample = document.createElement('canvas')
+    sample.width = cols
+    sample.height = rows
+    const context = sample.getContext('2d', { willReadFrequently: true })
+    context.drawImage(img, 0, 0, cols, rows)
+    return { cols, rows, canvas: sample, data: context.getImageData(0, 0, cols, rows).data }
+  }
+
+  function stopDust(figure) {
+    const frameId = dustRuns.get(figure)
+    if (frameId !== undefined) cancelAnimationFrame(frameId)
+    dustRuns.delete(figure)
+    const canvas = figure.querySelector('canvas')
+    const context = canvas.getContext('2d')
+    context.setTransform(1, 0, 0, 1, 0, 0)
+    context.clearRect(0, 0, canvas.width, canvas.height)
+  }
+
+  function driftAway(figure) {
+    figure.classList.remove('gone')
+    figure.classList.add('drift')
+  }
+
+  function dissolve(figure) {
+    const img = figure.querySelector('img')
+    const canvas = figure.querySelector('canvas')
+    const context = canvas.getContext('2d')
+    const width = figure.offsetWidth
+    const height = figure.offsetHeight
+    const dpr = window.devicePixelRatio || 1
+    canvas.width = Math.round((width + DUST_PAD * 2) * dpr)
+    canvas.height = Math.round((height + DUST_PAD * 2) * dpr)
+    context.setTransform(dpr, 0, 0, dpr, 0, 0)
+    context.imageSmoothingEnabled = false
+    let stages
+    try {
+      stages = PIXEL_STAGES.map((cols) => sampleGrid(img, cols))
+    } catch (error) {
+      driftAway(figure)
+      return
+    }
+    const final = stages[stages.length - 1]
+    const cellWidth = width / final.cols
+    const cellHeight = height / final.rows
+    const particles = []
+    for (let y = 0; y < final.rows; y++) {
+      for (let x = 0; x < final.cols; x++) {
+        const i = (y * final.cols + x) * 4
+        const alpha = final.data[i + 3] / 255
+        if (alpha < 0.1) continue
+        particles.push({
+          x: DUST_PAD + x * cellWidth,
+          y: DUST_PAD + y * cellHeight,
+          w: cellWidth,
+          h: cellHeight,
+          alpha,
+          color: `rgb(${final.data[i]} ${final.data[i + 1]} ${final.data[i + 2]})`,
+          start: 900 * (x / final.cols) + Math.random() * 300,
+          drift: 120 + Math.random() * 160,
+          lift: 40 + Math.random() * 120,
+        })
+      }
+    }
+    const pixelMs = PIXEL_STAGE_MS * stages.length
+    const area = { w: width + DUST_PAD * 2, h: height + DUST_PAD * 2 }
+    const t0 = performance.now()
+    const total = pixelMs + 1200 + DISSOLVE_MS
+    const frame = (now) => {
+      const t = now - t0
+      context.clearRect(0, 0, area.w, area.h)
+      if (t < pixelMs) {
+        const stage = stages[Math.max(0, Math.floor(t / PIXEL_STAGE_MS))]
+        context.drawImage(stage.canvas, DUST_PAD, DUST_PAD, width, height)
+      } else {
+        for (const p of particles) {
+          const k = (t - pixelMs - p.start) / DISSOLVE_MS
+          if (k >= 1) continue
+          const moving = k > 0
+          context.globalAlpha = p.alpha * (moving ? 1 - k : 1)
+          context.fillStyle = p.color
+          context.fillRect(moving ? p.x + p.drift * k : p.x, moving ? p.y - p.lift * k : p.y, p.w, p.h)
+        }
+        context.globalAlpha = 1
+      }
+      if (t < total) dustRuns.set(figure, requestAnimationFrame(frame))
+      else {
+        dustRuns.delete(figure)
+        context.clearRect(0, 0, area.w, area.h)
+      }
+    }
+    dustRuns.set(figure, requestAnimationFrame(frame))
+  }
+
+  function setDust(figure, gone) {
+    const dusted = figure.dataset.state === 'gone'
+    if (dusted === gone) return
+    stopDust(figure)
+    figure.dataset.state = gone ? 'gone' : ''
+    figure.classList.remove('drift')
+    figure.classList.toggle('gone', gone)
+    const img = figure.querySelector('img')
+    if (gone && img.naturalWidth > 0 && !reduceMotion.matches && !document.documentElement.classList.contains('calm')) dissolve(figure)
+  }
+
   function applyBuild(scene, s) {
     scene.dataset.step = String(s)
     scene.querySelectorAll('[data-at]').forEach((el) => el.classList.toggle('in', s >= Number(el.dataset.at)))
     scene.querySelectorAll('[data-out]').forEach((el) => el.classList.toggle('out', s >= Number(el.dataset.out)))
     scene.querySelectorAll('[data-mv]').forEach((el) => el.classList.toggle('mv', s >= Number(el.dataset.mv)))
     scene.querySelectorAll('[data-on]').forEach((el) => el.classList.toggle('on', el.dataset.on.split(' ').map(Number).includes(s)))
+    scene.querySelectorAll('[data-dust]').forEach((el) => setDust(el, s >= Number(el.dataset.dust)))
   }
 
   function countUp(scene) {
@@ -103,32 +215,9 @@
   }
 
   function go(i, s, broadcast = true) {
-    const outgoing = scenes[index]
-    const outgoingStep = step
     index = Math.max(0, Math.min(scenes.length - 1, i))
     step = Math.max(0, Math.min(maxStep(scenes[index]), s))
-    const root = document.documentElement
-    if (slopTransition) {
-      slopTransition.skipTransition()
-      slopTransition = null
-      root.classList.remove('slop-transition')
-    }
-    if (outgoing.id !== 'slop-inevitable' || outgoingStep !== 1 || scenes[index].id !== 'review-gates' || step !== 0 ||
-        !document.startViewTransition || reduceMotion.matches || root.classList.contains('calm')) {
-      render(broadcast)
-      return
-    }
-    root.classList.add('slop-transition')
-    const transition = document.startViewTransition(() => {
-      if (slopTransition === transition) render(broadcast)
-    })
-    slopTransition = transition
-    function finish() {
-      if (slopTransition !== transition) return
-      slopTransition = null
-      root.classList.remove('slop-transition')
-    }
-    void transition.finished.then(finish, finish)
+    render(broadcast)
   }
 
   function next() {
@@ -324,6 +413,12 @@
     setInterval(tick, 1000)
   }
 
+  document.querySelectorAll('.dust-figure').forEach((figure) => {
+    const img = figure.querySelector('img')
+    const mark = () => { if (!img.naturalWidth) figure.classList.add('missing') }
+    img.addEventListener('error', mark)
+    if (img.complete) mark()
+  })
   window.addEventListener('resize', fit)
   reduceMotion.addEventListener('change', syncClosingArt)
   fit()
