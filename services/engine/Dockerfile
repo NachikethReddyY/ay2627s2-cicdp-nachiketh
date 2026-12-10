@@ -8,7 +8,7 @@ COPY packages/ui-catalog/package.json ./
 RUN npm install --ignore-scripts --omit=dev --no-save --no-package-lock zod@4.6.7
 COPY packages/ui-catalog/src ./src
 
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 RUN pip install --no-cache-dir --only-binary :all: uv==0.8.13
