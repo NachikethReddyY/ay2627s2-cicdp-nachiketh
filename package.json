@@ -24,17 +24,17 @@
     "index": "node tools/repo-index/src/cli.ts index"
   },
   "devDependencies": {
-    "@babel/parser": "^8.1.2",
-    "@babel/traverse": "^8.1.2",
-    "@babel/types": "^8.1.2",
-    "@types/node": "^26.6.6",
-    "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2007",
-    "turbo": "^2.11.11",
-    "typescript": "^7.0.2"
+    "@babel/parser": "^8.1.9",
+    "@babel/traverse": "^8.1.8",
+    "@babel/types": "^8.1.8",
+    "@types/node": "^26.6.12",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "turbo": "^2.11.17",
+    "typescript": "^7.1.2"
   },
   "dependencies": {
-    "@neon/config": "^1.14.1",
-    "@neon/env": "^2.1.4"
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30"
   }
 }
